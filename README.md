@@ -32,15 +32,15 @@ docker compose down
 
 CI generates its own JWT secret. Production credentials belong in the deployment hosts' environment settings.
 
-Deployment uses the existing GitHub integrations. Saving the workflow does not configure these host settings:
+Deployment is manual and requires explicit permission from `mdSoyab783`. Pushing code, passing CI, and merging a PR do not authorize a deployment.
 
-1. Commit/push the changes and let the workflow run so its check names become available.
-2. On Render, use the `server` root directory, `npm ci` build command, `npm start` start command, and production branch `main`. Set **Auto-Deploy → After CI Checks Pass**. See [Render's deployment documentation](https://render.com/docs/deploys).
-3. On Vercel, use the `client` root directory, Vite framework, and production branch `main`. Under **Deployment Checks → Add Checks → GitHub**, require **ConnectHub frontend** and **ConnectHub API**. Vercel can build immediately; these checks hold production promotion until they pass. See [Vercel's Deployment Checks documentation](https://vercel.com/docs/deployment-checks).
-4. Set `VITE_API_URL=https://connecthub-ad1z.onrender.com/api` and `VITE_SOCKET_URL=https://connecthub-ad1z.onrender.com` in Vercel's production environment. CI's build variables do not configure Vercel's separate build.
-5. Keep `MONGO_URI`, `JWT_SECRET`, and `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` on Render. Configure both hosts to use Node.js 24 to match CI.
+- GitHub rulesets require PRs and both CI checks on `main`; only `mdSoyab783` can merge.
+- The GitHub `Production` environment requires `mdSoyab783` approval for jobs that reference it. External hosting integrations are independent of this gate.
+- `client/vercel.json` disables automatic Git deployments for all branches once that configuration is present in the deployed branch.
+- **Render action required:** set the existing ConnectHub service's **Settings → Auto-Deploy → Off** before merging any PR. This host setting has not yet been changed or verified from this session.
+- Host account membership, API credentials, and deploy hooks must also remain under the owner's control. Their access was not available for verification.
 
-The workflow does not deploy artifacts or call deployment hooks. Check names must remain consistent with the host settings.
+See [the deployment policy](docs/deployment-policy.md) for the exact controls, remaining setup, and release process. CI does not deploy artifacts or call deployment hooks. Keep the Vercel production API/socket URLs and the Render production credentials in their respective host environment settings.
 
 ## Code review
 
