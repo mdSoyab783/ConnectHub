@@ -39,6 +39,8 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: client/package-lock.json
+      - name: Test manual release safeguards with simulated hosts
+        run: node --test ../.github/scripts/release.test.mjs
       - run: npm ci
       - run: npm run lint
       - run: npm test --if-present

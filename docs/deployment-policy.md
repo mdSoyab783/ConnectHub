@@ -33,12 +33,25 @@ This does not prevent manual CLI/API/dashboard deployments or independent deploy
 
 In both hosts, verify that only the owner's account has deployment rights. Remove or restrict other deployment-capable members, automation credentials, and hooks if present. Host membership and credentials were not available for inspection in this session. GitHub protections cannot enforce who may deploy through the hosting accounts.
 
-## Normal workflow
+## One-time GitHub setup
 
-1. Push changes to a feature branch and open a draft PR.
-2. Run CI and review the final diff. Make the PR ready for review when appropriate.
-3. The owner authorizes merging after both checks pass. Merge permission is separate from deployment permission.
-4. Confirm Render Auto-Deploy is Off and Vercel Git deployments are disabled.
-5. The owner explicitly authorizes deployment, naming the commit and frontend/API targets. Use the hosts' manual deployment controls for that approved commit only. No deployment workflow or hook is installed by this change.
+After merging the workflow, open [repository environments](https://github.com/mdSoyab783/ConnectHub/settings/environments) and select **Production**. Keep the existing reviewer and main-only policy. Store both tokens as **environment secrets**. Do not use repository-wide secrets or paste tokens in chat.
 
-CI has no deployment credentials or deployment steps. Production credentials remain on the hosting platforms. Follow [Render's manual deployment documentation](https://render.com/docs/deploys) when the owner approves an API release.
+| Setting | Kind | Value |
+| --- | --- | --- |
+| `RENDER_API_KEY` | Secret | [Render API key](https://dashboard.render.com/u/settings#api-keys) with access to read the service and read and trigger deployments |
+| `VERCEL_TOKEN` | Secret | [Vercel token](https://vercel.com/account/tokens) for the project team with project read and deployment access |
+| `RENDER_SERVICE_ID` | Variable | Existing ConnectHub service ID starting with `srv-` in its dashboard URL |
+| `VERCEL_TEAM_ID` | Variable | Team Settings → General → Team ID |
+| `VERCEL_PROJECT_ID` | Variable | Project Settings → General → Project ID |
+
+Keep application configuration on the hosts, including database, JWT, Cloudinary and OpenAI credentials. Check that Render uses this repository on main with the server root and Auto-Deploy Off. Check that Vercel links to this repository with root directory `client`, Git deployments disabled, and production API and socket URLs pointing to Render.
+
+## Release from GitHub
+
+1. Merge the reviewed PR and wait for both ConnectHub CI jobs on main to pass.
+2. As mdSoyab783, open [Deploy Production](https://github.com/mdSoyab783/ConnectHub/actions/workflows/deploy-production.yml), choose **Run workflow** on **main**, and start it. The workflow appears after it reaches main.
+3. Check the full commit in the run title. Choose **Review deployments**, select **Production**, and approve only if you want this commit released to both hosts. A bypass without a recorded owner approval fails the release check.
+4. The workflow checks main and CI again, validates both targets, then deploys the approved SHA to Render. It waits for the matching live API and expects an unauthenticated Reels request to return 401 before requesting Vercel production for that SHA. Check both public sites after completion.
+
+If main moves before the second check, start a fresh run after CI. Re-running an old workflow attempt is intentionally disabled. A failure, timeout or cancellation can leave a host deployment running or the API updated alone. Inspect both host histories before starting another release. There is no automatic rollback.
