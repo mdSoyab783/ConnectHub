@@ -1,6 +1,7 @@
-# CD uses the hosts' GitHub integrations on main. One-time setup:
-#   Render (server) -> Auto-Deploy -> After CI Checks Pass.
-#   Vercel (client) -> Deployment Checks -> GitHub -> require both job names below.
+# CI only: pushes, pull requests, and passing checks must never trigger deployment.
+# Render Auto-Deploy must be Off in the dashboard.
+# Vercel Git-triggered deployment is disabled in client/vercel.json.
+# Deployment requires explicit owner permission; see docs/deployment-policy.md.
 # Keep production credentials on the hosts. CI uses a temporary database and key.
 name: ConnectHub CI
 
