@@ -35,7 +35,9 @@ In both hosts, verify that only the owner's account has deployment rights. Remov
 
 ## One-time GitHub setup
 
-After merging the workflow, open [repository environments](https://github.com/mdSoyab783/ConnectHub/settings/environments) and select **Production**. Keep the existing reviewer and main-only policy. Store both tokens as **environment secrets**. Do not use repository-wide secrets or paste tokens in chat.
+Run `python3 scripts/setup-production.py` from the project directory with GitHub CLI authenticated as mdSoyab783. Enter the two tokens below at the hidden prompts. The helper looks up the IDs using the existing Vercel team and project and the Render service URL. It checks the targets, asks before overwriting settings, and never starts a deployment. If a write fails, check for partial settings before retrying.
+
+For manual setup, open [repository environments](https://github.com/mdSoyab783/ConnectHub/settings/environments) and select **Production**. Keep the existing reviewer and main-only policy. Store both tokens as **environment secrets**. Do not use repository-wide secrets or paste tokens in chat.
 
 | Setting | Kind | Value |
 | --- | --- | --- |
