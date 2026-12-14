@@ -101,3 +101,46 @@ test("PostCard exposes real save and comment actions", async () => {
   assert.ok(html.includes("Comment"));
   assert.ok(html.includes("A real post"));
 });
+
+test("Reels keeps upload controls closed until the create action", () => {
+  const html = render(createElement(AppRoutes), "/reels");
+  assert.ok(html.includes("Create reel"));
+  assert.ok(html.includes('aria-expanded="false"'));
+  assert.ok(!html.includes('aria-label="Choose reel video"'));
+});
+
+test("Reel player preserves native playback controls and scopes delete to the owner", async () => {
+  const { default: ReelPlayer } = await server.ssrLoadModule(
+    "/src/pages/reels/ui/ReelPlayer.jsx",
+  );
+  const reel = {
+    _id: "507f1f77bcf86cd799439012",
+    user,
+    caption: "An afternoon in the mountains",
+    video: "/uploads/reels/test.mp4",
+    likes: [],
+    createdAt: "2026-12-14T12:00:00Z",
+  };
+  const props = {
+    reel,
+    currentUserId: user._id,
+    page: 1,
+    busy: false,
+    onLike: () => {},
+    onDelete: () => {},
+  };
+  const own = render(createElement(ReelPlayer, props), "/reels");
+  assert.ok(own.includes('controls=""'));
+  assert.ok(own.includes('aria-label="Unmute reel"'));
+  assert.ok(own.includes('aria-label="Copy video link"'));
+  assert.ok(own.includes('aria-label="Delete your reel"'));
+  assert.ok(own.includes("An afternoon in the mountains"));
+  const other = render(
+    createElement(ReelPlayer, {
+      ...props,
+      currentUserId: "507f1f77bcf86cd799439099",
+    }),
+    "/reels",
+  );
+  assert.ok(!other.includes('aria-label="Delete your reel"'));
+});

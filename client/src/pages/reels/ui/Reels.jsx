@@ -1,124 +1,140 @@
-import { useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { FaCheck, FaPlay, FaPlus } from "react-icons/fa";
 import { apiRequest } from "@/shared/api";
 import { useAuth } from "@/entities/session";
-import { getImageUrl } from "@/shared/lib";
-import { Page, Feedback, ErrorMessage, Empty, Pager } from "@/shared/ui";
 import { useResource, useAction } from "@/shared/lib";
-import { Person } from "@/entities/user";
+import { Feedback, ErrorMessage, Pager } from "@/shared/ui";
+import ReelPlayer from "./ReelPlayer.jsx";
+import ReelComposer from "./ReelComposer.jsx";
+import "./Reels.css";
 
 export default function Reels() {
   const { user } = useAuth();
-  const [page, setPage] = useState(1);
-  const [caption, setCaption] = useState("");
-  const [file, setFile] = useState(null);
+  const [params, setParams] = useSearchParams();
+  const page = Math.max(
+    1,
+    Math.min(10000, Number.parseInt(params.get("page"), 10) || 1),
+  );
+  const setPage = (next) => setParams({ page: String(next) });
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [updates, setUpdates] = useState({});
+  const [notice, setNotice] = useState("");
   const resource = useResource(`/reels?page=${page}`);
+  useEffect(() => {
+    setUpdates({});
+  }, [resource.data]);
   const action = useAction();
-  const input = useRef(null);
-  const upload = async (e) => {
-    e.preventDefault();
-    if (!file || file.size > 25 * 1024 * 1024) return;
+  const userId = user._id || user.id;
+  const publish = async (file, caption) => {
     const body = new FormData();
     body.append("caption", caption);
     body.append("video", file);
     if (await action.run(() => apiRequest.post("/reels", body))) {
-      setCaption("");
-      setFile(null);
-      input.current.value = "";
+      setComposerOpen(false);
       setPage(1);
+      setNotice("Your reel is live.");
       resource.reload();
     }
   };
   const like = async (reel) => {
-    const liked = reel.likes.includes(user._id || user.id);
-    if (
-      await action.run(() =>
-        apiRequest.put(`/reels/${reel._id}/like`, { liked: !liked }),
-      )
-    )
-      resource.reload();
+    const result = await action.run(() =>
+      apiRequest.put(`/reels/${reel._id}/like`, {
+        liked: !reel.likes.includes(userId),
+      }),
+    );
+    if (result)
+      setUpdates((previous) => ({ ...previous, [reel._id]: result.reel }));
   };
   const remove = async (id) => {
     if (
       window.confirm("Delete this reel?") &&
       (await action.run(() => apiRequest.remove(`/reels/${id}`)))
-    )
+    ) {
+      setNotice("Reel deleted.");
       resource.reload();
+    }
   };
   return (
-    <Page
-      title="Reels"
-      subtitle="Share a moment. Upload an MP4 or WebM video up to 25 MB."
-    >
-      <form className="community-card community-form" onSubmit={upload}>
-        <label>
-          Video
-          <input
-            ref={input}
-            type="file"
-            accept="video/mp4,video/webm"
-            required
-            onChange={(e) => setFile(e.target.files?.[0] || null)}
-          />
-        </label>
-        <label>
-          Caption
-          <textarea
-            maxLength={1000}
-            value={caption}
-            onChange={(e) => setCaption(e.target.value)}
-          />
-        </label>
-        {file?.size > 25 * 1024 * 1024 && (
-          <ErrorMessage>Video must be 25 MB or smaller.</ErrorMessage>
-        )}
-        <button disabled={action.busy || !file || file.size > 25 * 1024 * 1024}>
-          {action.busy ? "Working…" : "Share reel"}
+    <section className="community-page reels-page">
+      <header className="reels-heading">
+        <div>
+          <span className="reels-eyebrow">
+            <span /> THE COMMUNITY, IN MOTION
+          </span>
+          <h1>Reels</h1>
+          <p>Discover what your community is sharing.</p>
+        </div>
+        <button
+          className="reels-primary"
+          aria-expanded={composerOpen}
+          aria-controls="reel-composer"
+          onClick={() => {
+            setComposerOpen((open) => !open);
+            setNotice("");
+          }}
+          disabled={action.busy}
+        >
+          <FaPlus aria-hidden="true" /> Create reel
         </button>
-      </form>
+      </header>
+      {composerOpen && (
+        <ReelComposer
+          busy={action.busy}
+          onClose={() => setComposerOpen(false)}
+          onPublish={publish}
+        />
+      )}
       <ErrorMessage>{action.error}</ErrorMessage>
+      {notice && (
+        <p className="reels-notice" role="status">
+          <FaCheck aria-hidden="true" /> {notice}
+        </p>
+      )}
       <Feedback resource={resource} />
       {!resource.loading && !resource.error && (
-        <div className="community-stack">
-          {resource.data?.reels.map((reel) => (
-            <article className="community-card community-reel" key={reel._id}>
-              <Person user={reel.user || { username: "Deleted user" }} />
-              <video
-                controls
-                playsInline
-                preload="metadata"
-                src={getImageUrl(reel.video)}
-                aria-label={reel.caption || "Reel"}
-              />
-              <p className="community-text">{reel.caption}</p>
-              <div className="community-actions">
-                <button
-                  aria-pressed={reel.likes.includes(user._id || user.id)}
-                  disabled={action.busy}
-                  onClick={() => like(reel)}
-                >
-                  {reel.likes.includes(user._id || user.id)
-                    ? "♥ Liked"
-                    : "♡ Like"}{" "}
-                  · {reel.likes.length}
-                </button>
-                {reel.user?._id === (user._id || user.id) && (
-                  <button
-                    className="danger"
-                    disabled={action.busy}
-                    onClick={() => remove(reel._id)}
-                  >
-                    Delete
-                  </button>
-                )}
+        <>
+          {resource.data?.reels.length ? (
+            <div className="reels-feed">
+              {resource.data.reels.map((reel) => (
+                <ReelPlayer
+                  key={reel._id}
+                  reel={updates[reel._id] || reel}
+                  currentUserId={userId}
+                  busy={action.busy}
+                  onLike={like}
+                  onDelete={remove}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="reels-empty">
+              <div className="reels-empty-art">
+                <span />
+                <span />
+                <span className="reels-empty-play">
+                  <FaPlay aria-hidden="true" />
+                </span>
               </div>
-            </article>
-          ))}
-          {!resource.data?.reels.length && (
-            <Empty>No reels yet. Share the first one.</Empty>
+              <span className="reels-eyebrow">A FRESH START</span>
+              <h2>Every moment has a story.</h2>
+              <p>
+                No reels here yet. Share a glimpse of your day,
+                <br className="reels-desktop-break" /> a new idea, or something
+                that made you smile.
+              </p>
+              <button
+                className="reels-primary"
+                onClick={() => setComposerOpen(true)}
+              >
+                <FaPlus aria-hidden="true" /> Create the first reel
+              </button>
+              <small>MP4 or WebM · Up to 25 MB</small>
+            </div>
           )}
           <Pager data={resource.data} page={page} setPage={setPage} />
-        </div>
+        </>
       )}
-    </Page>
+    </section>
   );
 }
