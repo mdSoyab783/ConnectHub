@@ -2,6 +2,8 @@
 
 React/Vite frontend in `client/` and Express/MongoDB/Socket.IO API in `server/`.
 
+The frontend follows [Feature-Sliced Design](client/ARCHITECTURE.md). See [sidebar features and API setup](docs/sidebar-features.md) for Friends, Dashboard, Saved, Memories, Groups, Reels, Marketplace and ConnectHub AI. OpenAI requires a server-side key; the remaining features work without it.
+
 ## Run locally with Docker
 
 From the project root, with Docker running:

@@ -11,7 +11,7 @@
 
 ## Validation
 
-- Frontend lint passed with four remaining warnings: two unused mobile-menu props in `client/src/components/layout/Navbar.jsx` and two Fast Refresh export warnings in the context modules.
+- Initial frontend lint passed with four warnings. The later FSD and responsive implementation resolves these; current lint has zero warnings/errors.
 - Frontend production build passed using the workflow's API and socket URLs.
 - Server startup regression test passed (`cd server && npm test`).
 - Workflow YAML and embedded Bash syntax passed parsing checks. Both lockfile root dependency manifests match their package manifests.
@@ -19,15 +19,16 @@
 - Docker API smoke checks passed against the local MongoDB 7 service: health, registration, login, profile read, password exclusion, missing/invalid token rejection, and wrong-password rejection. Frontend HTTP and CORS checks passed as well. This validates the same API paths as CI, but does not execute GitHub Actions or its service-container configuration.
 - Render/Vercel settings have been documented, not changed. No commit, push, or deployment was performed.
 
-## Outstanding access-control issues
+## Access-control follow-up
 
-These findings come from code inspection and remain unfixed. The CI smoke checks do not validate them:
+The earlier socket, chat membership, and notification-ownership findings were addressed during the sidebar feature implementation:
 
-1. **Socket authentication and room access:** `server/server.js` accepts arbitrary user IDs in `join` and arbitrary room IDs in `joinConversation`, without verifying a JWT or conversation membership. A client can impersonate online users or subscribe to another conversation if it obtains its ID. The `sendMessage` socket handler also relays client-supplied messages. Socket handshakes need authentication; room membership and identity need server-side checks, coordinated with `client/src/context/SocketContext.jsx`.
-2. **Chat API membership:** `sendMessage`, `getMessages`, and `markMessagesSeen` in `server/controllers/messageController.js` do not verify that the authenticated user belongs to the requested conversation. Reactions also lack a conversation membership check, and forwarding checks the target conversation but not access to the original message. Add membership checks before reads/writes and regression tests with two unrelated conversations.
-3. **Notification ownership:** `markAsRead` in `server/controllers/notificationController.js` updates by notification ID alone. Scope the update to both `_id` and `recipient: req.user._id`, and test that one user cannot modify another user's notification.
+- Socket handshakes verify JWT identity, conversation room joins check membership, typing identity comes from the authenticated socket, and client-supplied messages are no longer relayed.
+- Chat read/write/seen/reaction/forward actions check membership in the source conversation. Target-conversation checks remain in place for forwarding.
+- Notification read updates are scoped to the authenticated recipient. Message notifications now use real message/conversation references.
+- Private posts are excluded from unauthorized feed/profile/detail/comment reads, likes, and saved collections.
 
-These should be addressed before relying on private messaging in production. Passing CI currently confirms the tested build and authentication paths, not a complete security review.
+The MongoDB integration suite covers separate owner/member/outsider accounts and authenticated/unauthenticated socket connections. See [the current feature validation notes](sidebar-features.md). This is targeted regression coverage, not a complete security audit.
 
 ## Docker follow-up
 

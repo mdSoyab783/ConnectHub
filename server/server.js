@@ -6,6 +6,10 @@ const path = require("path");
 const fs = require("fs");
 const http = require("http");
 const { Server } = require("socket.io");
+const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
+const User = require("./models/User");
+const Conversation = require("./models/Conversation");
 
 // Load configuration before importing modules that read environment variables.
 dotenv.config();
@@ -111,6 +115,9 @@ app.use("/api/conversations", conversationRoutes);
 
 app.use("/api/messages", messageRoutes);
 
+app.use("/api/ai", require("./routes/aiRoutes"));
+app.use("/api", require("./routes/communityRoutes"));
+
 // ==============================
 // Static Uploads
 // ==============================
@@ -147,36 +154,45 @@ const io = new Server(server, {
 // ==============================
 
 const onlineUsers = new Map();
+const userSockets = new Map();
+
+io.use(async (socket, next) => {
+  try {
+    const decoded = jwt.verify(socket.handshake.auth?.token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
+    const user = await User.findById(decoded.id).select("fullName username profileImage").lean();
+    if (!user) return next(new Error("Authentication required"));
+    socket.userId = String(user._id);
+    socket.user = user;
+    next();
+  } catch { next(new Error("Authentication required")); }
+});
 
 io.on("connection", (socket) => {
   console.log("🟢 User Connected:", socket.id);
+  if (!userSockets.has(socket.userId)) userSockets.set(socket.userId, new Set());
+  userSockets.get(socket.userId).add(socket.id);
+  onlineUsers.set(socket.userId, socket.id);
+  io.emit("onlineUsers", [...onlineUsers.keys()]);
 
   // ==========================
   // USER ONLINE
   // ==========================
 
   socket.on("join", (userId) => {
-    if (!userId) return;
-
-    socket.userId = userId;
-
-    onlineUsers.set(userId, socket.id);
-
-    console.log("✅ User Joined:", userId);
-
-    io.emit("onlineUsers", [...onlineUsers.keys()]);
+    if (userId === socket.userId) socket.emit("onlineUsers", [...onlineUsers.keys()]);
   });
 
   // ==========================
   // JOIN CONVERSATION
   // ==========================
 
-  socket.on("joinConversation", (conversationId) => {
-    if (!conversationId) return;
-
-    socket.join(conversationId);
-
-    console.log(`💬 ${socket.id} joined conversation ${conversationId}`);
+  socket.on("joinConversation", async (conversationId, acknowledge) => {
+    const reply = (success) => { if (typeof acknowledge === "function") acknowledge({ success }); };
+    try {
+      if (!mongoose.isObjectIdOrHexString(conversationId) || !await Conversation.exists({ _id: conversationId, participants: socket.userId })) return reply(false);
+      await socket.join(conversationId);
+      reply(true);
+    } catch { reply(false); }
   });
 
   // ==========================
@@ -195,34 +211,28 @@ io.on("connection", (socket) => {
   // SEND MESSAGE
   // ==========================
 
-  socket.on("sendMessage", (message) => {
-    if (!message?.conversation) {
-      return;
-    }
-
-    socket.to(message.conversation).emit("receiveMessage", message);
-
-    console.log(`📩 Message sent to room ${message.conversation}`);
-  });
+  // Messages are emitted by the HTTP controller only after persistence and access checks.
 
   // ==========================
   // TYPING
   // ==========================
 
-  socket.on("typing", ({ conversationId, user }) => {
-    if (!conversationId) {
+  socket.on("typing", (payload) => {
+    const conversationId = payload?.conversationId;
+    if (!socket.rooms.has(conversationId)) {
       return;
     }
 
-    socket.to(conversationId).emit("userTyping", user);
+    socket.to(conversationId).emit("userTyping", socket.user);
   });
 
   // ==========================
   // STOP TYPING
   // ==========================
 
-  socket.on("stopTyping", ({ conversationId }) => {
-    if (!conversationId) {
+  socket.on("stopTyping", (payload) => {
+    const conversationId = payload?.conversationId;
+    if (!socket.rooms.has(conversationId)) {
       return;
     }
 
@@ -235,7 +245,10 @@ io.on("connection", (socket) => {
 
   socket.on("disconnect", () => {
     if (socket.userId) {
-      onlineUsers.delete(socket.userId);
+      const remaining = userSockets.get(socket.userId);
+      remaining?.delete(socket.id);
+      if (remaining?.size) onlineUsers.set(socket.userId, remaining.values().next().value);
+      else { onlineUsers.delete(socket.userId); userSockets.delete(socket.userId); }
 
       console.log("🔴 User Disconnected:", socket.userId);
 

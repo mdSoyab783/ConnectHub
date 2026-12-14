@@ -39,6 +39,8 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: client/package-lock.json
+      - name: Test manual release safeguards with simulated hosts
+        run: node --test ../.github/scripts/release.test.mjs
       - run: npm ci
       - run: npm run lint
       - run: npm test --if-present
@@ -71,6 +73,7 @@ jobs:
       NODE_ENV: test
       PORT: '3000'
       MONGO_URI: mongodb://127.0.0.1:27017/connecthub_ci
+      TEST_MONGO_URI: mongodb://127.0.0.1:27017/connecthub_tests
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

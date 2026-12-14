@@ -158,8 +158,10 @@ exports.sendMessage = async (req, res) => {
           recipient,
           sender: req.user._id,
           type: "message",
-          message: message.text || "Sent you an image",
-          referenceId: conversationId,
+          message: message._id,
+          conversation: conversationId,
+          io,
+          onlineUsers,
         });
       } catch (notificationError) {
         console.log("Notification Error:", notificationError);
@@ -676,9 +678,10 @@ exports.forwardMessage = async (req, res) => {
           recipient,
           sender: req.user._id,
           type: "message",
-          message:
-            forwardedMessage.text || "Forwarded you an image",
-          referenceId: targetConversationId,
+          message: forwardedMessage._id,
+          conversation: targetConversationId,
+          io,
+          onlineUsers,
         });
       } catch (notificationError) {
         console.log("Notification Error:", notificationError);
