@@ -1,0 +1,479 @@
+/* =====================================================
+   CONNECTHUB MAIN LAYOUT
+===================================================== */
+
+.layout {
+  display: flex;
+
+  width: 100%;
+
+  height: calc(100vh - 70px);
+
+  margin-top: 70px;
+
+  overflow: hidden;
+
+  background: #f5f7fb;
+}
+
+
+/* =====================================================
+   LEFT SIDEBAR
+===================================================== */
+
+.left-sidebar {
+  width: 250px;
+
+  height: 100%;
+
+  flex-shrink: 0;
+
+  box-sizing: border-box;
+
+  overflow-y: auto;
+
+  overflow-x: hidden;
+
+  background: #ffffff;
+
+  border-right: 1px solid #e5e7eb;
+
+  scrollbar-width: thin;
+
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.left-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.left-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.left-sidebar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+
+  border-radius: 10px;
+}
+
+
+/* =====================================================
+   MAIN FEED
+===================================================== */
+
+.main-content {
+  flex: 1;
+
+  min-width: 0;
+
+  height: 100%;
+
+  box-sizing: border-box;
+
+  overflow-y: auto;
+
+  overflow-x: hidden;
+
+  padding: 25px 35px;
+
+  scrollbar-width: thin;
+
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.main-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.main-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.main-content::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+
+  border-radius: 10px;
+}
+
+
+/* =====================================================
+   RIGHT SIDEBAR
+===================================================== */
+
+.right-sidebar {
+  width: 285px;
+
+  height: 100%;
+
+  flex-shrink: 0;
+
+  box-sizing: border-box;
+
+  overflow-y: auto;
+
+  overflow-x: hidden;
+
+  padding: 22px 18px;
+
+  background: #ffffff;
+
+  border-left: 1px solid #e5e7eb;
+
+  scrollbar-width: thin;
+
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.right-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.right-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.right-sidebar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+
+  border-radius: 10px;
+}
+
+
+/* =====================================================
+   LARGE DESKTOP
+===================================================== */
+
+@media (min-width: 1441px) {
+
+  .left-sidebar {
+    width: 270px;
+  }
+
+  .right-sidebar {
+    width: 310px;
+  }
+
+  .main-content {
+    padding-left: 45px;
+
+    padding-right: 45px;
+  }
+
+}
+
+
+/* =====================================================
+   NORMAL DESKTOP
+   1201px - 1440px
+===================================================== */
+
+@media (min-width: 1201px) and (max-width: 1440px) {
+
+  .left-sidebar {
+    width: 250px;
+  }
+
+  .right-sidebar {
+    width: 285px;
+  }
+
+}
+
+
+/* =====================================================
+   SMALL LAPTOP
+   993px - 1200px
+===================================================== */
+
+@media (min-width: 993px) and (max-width: 1200px) {
+
+  .left-sidebar {
+    width: 220px;
+  }
+
+  .right-sidebar {
+    width: 245px;
+  }
+
+  .main-content {
+    padding: 22px;
+  }
+
+}
+
+
+/* =====================================================
+   TABLET
+   769px - 992px
+===================================================== */
+
+@media (min-width: 769px) and (max-width: 992px) {
+
+  .layout {
+    height: auto;
+
+    min-height: calc(100vh - 68px);
+
+    margin-top: 68px;
+
+    overflow: visible;
+  }
+
+  .left-sidebar {
+    width: 205px;
+
+    height: auto;
+
+    overflow: visible;
+  }
+
+  .main-content {
+    flex: 1;
+
+    height: auto;
+
+    overflow: visible;
+
+    padding: 20px;
+  }
+
+  .right-sidebar {
+    display: none;
+  }
+
+}
+
+
+/* =====================================================
+   MOBILE
+   601px - 768px
+===================================================== */
+
+@media (min-width: 601px) and (max-width: 768px) {
+
+  .layout {
+    display: block;
+
+    height: auto;
+
+    min-height: calc(100vh - 65px);
+
+    margin-top: 65px;
+
+    overflow: visible;
+  }
+
+  .left-sidebar,
+  .right-sidebar {
+    display: none;
+  }
+
+  .main-content {
+    width: 100%;
+
+    height: auto;
+
+    padding: 15px 18px;
+
+    overflow: visible;
+  }
+
+}
+
+
+/* =====================================================
+   MOBILE
+   481px - 600px
+===================================================== */
+
+@media (min-width: 481px) and (max-width: 600px) {
+
+  .layout {
+    display: block;
+
+    height: auto;
+
+    min-height: calc(100vh - 64px);
+
+    margin-top: 64px;
+
+    overflow: visible;
+  }
+
+  .left-sidebar,
+  .right-sidebar {
+    display: none;
+  }
+
+  .main-content {
+    width: 100%;
+
+    height: auto;
+
+    padding: 12px;
+
+    overflow: visible;
+  }
+
+}
+
+
+/* =====================================================
+   SMALL PHONE
+   376px - 480px
+===================================================== */
+
+@media (min-width: 376px) and (max-width: 480px) {
+
+  .layout {
+    display: block;
+
+    height: auto;
+
+    min-height: calc(100vh - 62px);
+
+    margin-top: 62px;
+
+    overflow: visible;
+  }
+
+  .left-sidebar,
+  .right-sidebar {
+    display: none;
+  }
+
+  .main-content {
+    width: 100%;
+
+    height: auto;
+
+    padding: 10px;
+
+    overflow: visible;
+  }
+
+}
+
+
+/* =====================================================
+   VERY SMALL PHONE
+   320px - 375px
+===================================================== */
+
+@media (min-width: 320px) and (max-width: 375px) {
+
+  .layout {
+    display: block;
+
+    height: auto;
+
+    min-height: calc(100vh - 60px);
+
+    margin-top: 60px;
+
+    overflow: visible;
+  }
+
+  .left-sidebar,
+  .right-sidebar {
+    display: none;
+  }
+
+  .main-content {
+    width: 100%;
+
+    height: auto;
+
+    padding: 8px;
+
+    overflow: visible;
+  }
+
+}
+
+
+/* =====================================================
+   EXTRA SMALL
+===================================================== */
+
+@media (max-width: 319px) {
+
+  .layout {
+    display: block;
+
+    height: auto;
+
+    margin-top: 58px;
+
+    overflow: visible;
+  }
+
+  .left-sidebar,
+  .right-sidebar {
+    display: none;
+  }
+
+  .main-content {
+    width: 100%;
+
+    height: auto;
+
+    padding: 6px;
+
+    overflow: visible;
+  }
+
+}
+
+
+/* =====================================================
+   GLOBAL OVERFLOW
+===================================================== */
+
+html,
+body,
+#root {
+  width: 100%;
+
+  max-width: 100%;
+
+  overflow-x: hidden;
+}
+
+/* Collapsible navigation on phones; the same menu remains visible on tablets. */
+.mobile-menu-toggle{display:none;background:#edf2ff;color:#244b91;border:0;border-radius:8px;min-width:44px;min-height:44px;font-size:24px;cursor:pointer}
+.mobile-menu-backdrop{display:none}
+.sidebar-item.active{background:#eef2ff;color:#2456d0}
+.post-save-error{padding:12px;color:#a31d36;font-size:14px}
+.post-actions{flex-wrap:wrap}
+.post-actions button{min-height:44px}
+@media(max-width:768px){
+ .mobile-menu-toggle{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+ .navbar-left{display:flex;align-items:center;gap:8px;min-width:0}
+ .mobile-menu-backdrop{display:block;position:fixed;inset:70px 0 0;background:#14213d66;z-index:1100;border:0;width:100%;height:calc(100dvh - 70px)}
+ .layout .left-sidebar.is-open{display:block;position:fixed;top:70px;bottom:0;left:0;width:min(300px,85vw);height:calc(100dvh - 70px);overflow-y:auto;background:#fff;z-index:1101;box-shadow:8px 0 25px #14213d22}
+ .navbar{z-index:1200}
+ .navbar-search{min-width:0}
+ .main-content{min-width:0}
+}
+@media(max-width:480px){.navbar-logo{font-size:17px}.navbar-left{gap:4px}.mobile-menu-toggle{min-width:40px}.nav-right{gap:4px}.navbar-circle-button{width:36px!important;height:36px!important}}
+
+/* Phone header: keep full-size controls and move search to its own row. */
+@media(max-width:768px){
+ .navbar{height:112px!important;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:52px 40px;gap:4px 8px;padding:4px 12px 8px;box-sizing:border-box}
+ .navbar .navbar-left{grid-column:1;grid-row:1;gap:6px}
+ .navbar .navbar-logo{font-size:18px}
+ .navbar .nav-right{grid-column:2;grid-row:1;gap:4px}
+ .navbar .nav-right>a[title=Home]{display:none}
+ .navbar .navbar-search{grid-column:1/-1;grid-row:2;width:100%;max-width:none;min-width:0;margin:0}
+ .navbar .navbar-search .search-container input{height:40px;font-size:16px;padding:8px 12px}
+ .navbar .navbar-circle-button,.navbar .navbar-profile-button,.navbar .navbar-notification,.navbar .navbar-notification .notification-btn{width:44px!important;height:44px!important}
+ .navbar .navbar-profile-avatar{width:36px;height:36px}
+ .layout{margin-top:112px!important;min-height:calc(100dvh - 112px)}
+ .layout .left-sidebar.is-open{top:112px;height:calc(100dvh - 112px)}
+ .mobile-menu-backdrop{inset:112px 0 0;height:calc(100dvh - 112px)}
+ .navbar .navbar-profile-menu{right:0;max-width:calc(100vw - 24px)}
+ .notification-dropdown{position:fixed!important;top:112px!important;left:8px!important;right:8px!important;width:auto!important;max-height:calc(100dvh - 124px);overflow-y:auto}
+}
+@media(max-width:360px){.navbar{padding-left:8px;padding-right:8px;column-gap:4px}.navbar .navbar-logo{font-size:16px}.navbar .navbar-left{gap:4px}.mobile-menu-toggle{min-width:40px}}

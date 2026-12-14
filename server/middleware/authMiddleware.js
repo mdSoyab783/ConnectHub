@@ -44,4 +44,9 @@ const protect = async (req, res, next) => {
   }
 };
 
-module.exports = { protect };
+const optionalProtect = (req, res, next) => {
+  if (req.headers.authorization) return protect(req, res, next);
+  next();
+};
+
+module.exports = { protect, optionalProtect };

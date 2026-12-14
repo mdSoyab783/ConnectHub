@@ -9,6 +9,7 @@ const {
 
 const upload =
   require("../middleware/uploadMiddleware");
+const { requireConversationAccess, requireMessageAccess } = require("../middleware/conversationAccess");
 
 const {
   sendMessage,
@@ -30,6 +31,7 @@ router.post(
   "/",
   protect,
   upload.single("image"),
+  requireConversationAccess,
   sendMessage
 );
 
@@ -52,6 +54,7 @@ router.get(
 router.put(
   "/seen/:conversationId",
   protect,
+  requireConversationAccess,
   markMessagesSeen
 );
 
@@ -63,6 +66,7 @@ router.put(
 router.put(
   "/edit/:messageId",
   protect,
+  requireMessageAccess,
   editMessage
 );
 
@@ -74,6 +78,7 @@ router.put(
 router.post(
   "/react/:messageId",
   protect,
+  requireMessageAccess,
   reactToMessage
 );
 /* =====================================================
@@ -82,6 +87,7 @@ router.post(
 router.post(
   "/forward/:messageId",
   protect,
+  requireMessageAccess,
   forwardMessage
 );
 
@@ -92,6 +98,7 @@ router.post(
 router.delete(
   "/:messageId",
   protect,
+  requireMessageAccess,
   deleteMessage
 );
 
@@ -103,6 +110,7 @@ router.delete(
 router.get(
   "/:conversationId",
   protect,
+  requireConversationAccess,
   getMessages
 );
 

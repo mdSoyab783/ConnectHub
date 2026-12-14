@@ -29,8 +29,8 @@ const getNotifications = async (req, res) => {
 // ======================================
 const markAsRead = async (req, res) => {
   try {
-    const notification = await Notification.findByIdAndUpdate(
-      req.params.id,
+    const notification = await Notification.findOneAndUpdate(
+      { _id: req.params.id, recipient: req.user._id },
       {
         isRead: true,
       },

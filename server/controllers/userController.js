@@ -3,6 +3,7 @@ const uploadImage = require("../utils/imageProcessor");
 const deleteCloudinaryImage = require("../utils/deleteCloudinaryImage");
 const User = require("../models/User");
 const createNotification = require("../utils/createNotification");
+const { text: validateText } = require("../utils/featureValidation");
 
 // ========================================
 // Get Logged-in User Profile
@@ -43,10 +44,13 @@ const updateProfile = async (req, res) => {
       });
     }
 
-    user.fullName = fullName || user.fullName;
-    user.bio = bio || user.bio;
-    user.college = college || user.college;
-    user.location = location || user.location;
+    if (fullName !== undefined) {
+      user.fullName = validateText(fullName, "Full name", 80, true);
+      if (user.fullName.length < 2) return res.status(400).json({ success: false, message: "Full name must be at least 2 characters" });
+    }
+    if (bio !== undefined) user.bio = validateText(bio, "Bio", 500);
+    if (college !== undefined) user.college = validateText(college, "College", 120);
+    if (location !== undefined) user.location = validateText(location, "Location", 120);
 
     if (skills) {
       user.skills = Array.isArray(skills)
@@ -80,7 +84,7 @@ const updateProfile = async (req, res) => {
       },
     });
   } catch (error) {
-    res.status(500).json({
+    res.status(error.statusCode || 500).json({
       success: false,
       message: error.message,
     });
