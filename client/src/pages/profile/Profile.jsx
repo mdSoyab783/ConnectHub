@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import profileService from "../../services/profileService";
 
@@ -26,7 +26,7 @@ const Profile = () => {
   // LOAD PROFILE
   // =========================================
 
-  const loadProfile = async () => {
+  const loadProfile = useCallback(async () => {
 
     try {
 
@@ -60,7 +60,7 @@ const Profile = () => {
       );
 
     }
-  };
+  }, [updateUser]);
 
 
   // =========================================
@@ -71,7 +71,7 @@ const Profile = () => {
 
     loadProfile();
 
-  }, []);
+  }, [loadProfile]);
 
 
   // =========================================

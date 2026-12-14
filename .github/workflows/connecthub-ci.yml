@@ -1,0 +1,113 @@
+# CD uses the hosts' GitHub integrations on main. One-time setup:
+#   Render (server) -> Auto-Deploy -> After CI Checks Pass.
+#   Vercel (client) -> Deployment Checks -> GitHub -> require both job names below.
+# Keep production credentials on the hosts. CI uses a temporary database and key.
+name: ConnectHub CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: connecthub-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  client:
+    name: ConnectHub frontend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test --if-present
+      - name: Build the React app
+        env:
+          VITE_API_URL: https://connecthub-ad1z.onrender.com/api
+          VITE_SOCKET_URL: https://connecthub-ad1z.onrender.com
+        run: |
+          npm run build
+          test -s dist/index.html
+
+  server:
+    name: ConnectHub API
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    services:
+      mongo:
+        image: mongo:7.0
+        ports:
+          - '127.0.0.1:27017:27017'
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping:1}).ok'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      NODE_ENV: test
+      PORT: '3000'
+      MONGO_URI: mongodb://127.0.0.1:27017/connecthub_ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - name: Check API health, registration, login and profile access
+        run: |
+          set -euo pipefail
+          JWT_SECRET=$(openssl rand -hex 32)
+          export JWT_SECRET
+          npm test --if-present
+          node server.js &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          api="http://127.0.0.1:$PORT/api"
+
+          if ! curl -fs --retry 15 --retry-delay 1 --retry-connrefused --max-time 5 "$api/health" |
+            jq -e '.status == "OK"'; then
+            echo "::error::ConnectHub failed the health check"
+            exit 1
+          fi
+
+          # Exercise database writes and reads, since /health alone does neither.
+          curl -fsS --max-time 20 "$api/auth/register" \
+            --json '{"fullName":"CI User","username":"ci_user","email":"ci@example.com","password":"test-only-123"}' |
+            jq -e '.success and .user.username == "ci_user"'
+
+          token=$(curl -fsS --max-time 10 "$api/auth/login" \
+            --json '{"identifier":"ci@example.com","password":"test-only-123"}' |
+            jq -er '.token | select(type == "string" and length > 0)')
+
+          curl -fsS --max-time 10 "$api/users/profile" -H "Authorization: Bearer $token" |
+            jq -e '.user.username == "ci_user" and (.user | has("password") | not)'
+
+          status=$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$api/users/profile")
+          test "$status" = 401

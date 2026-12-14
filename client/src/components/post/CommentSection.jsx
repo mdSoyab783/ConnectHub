@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useState,
 } from "react";
@@ -33,7 +34,7 @@ const CommentSection = ({ postId }) => {
   // FETCH COMMENTS
   // =========================================
 
-  const fetchComments = async () => {
+  const fetchComments = useCallback(async () => {
     try {
       setLoading(true);
 
@@ -62,12 +63,12 @@ const CommentSection = ({ postId }) => {
       setLoading(false);
 
     }
-  };
+  }, [postId]);
 
 
   useEffect(() => {
     fetchComments();
-  }, [postId]);
+  }, [fetchComments]);
 
 
   // =========================================

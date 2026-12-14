@@ -80,7 +80,7 @@ const CreatePost = () => {
         <div className="create-post-composer">
 
           <textarea
-            placeholder={`What's on your mind?`}
+            placeholder={`What's on your mind, ${firstName}?`}
             value={caption}
             onChange={(e) =>
               setCaption(e.target.value)

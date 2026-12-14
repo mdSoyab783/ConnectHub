@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useState,
 } from "react";
@@ -41,7 +42,7 @@ export const AuthProvider = ({ children }) => {
   // UPDATE USER
   // =========================================
 
-  const updateUser = (updatedUser) => {
+  const updateUser = useCallback((updatedUser) => {
 
     setUser((currentUser) => {
 
@@ -57,7 +58,7 @@ export const AuthProvider = ({ children }) => {
 
       return newUser;
     });
-  };
+  }, []);
 
 
   // =========================================

@@ -12,18 +12,26 @@ const OnlineFriends = () => {
 
   const [following, setFollowing] = useState([]);
 
-  useEffect(() => {
-    loadFollowing();
-  }, []);
+  const userId = user?.id || user?._id;
 
-  const loadFollowing = async () => {
-    try {
-      const response = await userService.getFollowing(user.id || user._id);
-      setFollowing(response.following || []);
-    } catch (error) {
-      console.log(error);
-    }
-  };
+  useEffect(() => {
+    let active = true;
+    setFollowing([]);
+    if (!userId) return;
+
+    const loadFollowing = async () => {
+      try {
+        const response = await userService.getFollowing(userId);
+        if (active) setFollowing(response.following || []);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    loadFollowing();
+    return () => { active = false; };
+  }, [userId]);
+
 
   const onlineFriends = following.filter(friend =>
     onlineUsers.includes(friend._id)

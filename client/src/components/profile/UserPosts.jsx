@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { getPostsByUser } from "../../services/postService";
 
@@ -8,11 +8,7 @@ const UserPosts = ({ userId }) => {
 
   const [posts, setPosts] = useState([]);
 
-  useEffect(() => {
-    loadPosts();
-  }, [userId]);
-
-  const loadPosts = async () => {
+  const loadPosts = useCallback(async () => {
     try {
       const response = await getPostsByUser(userId);
 
@@ -20,7 +16,11 @@ const UserPosts = ({ userId }) => {
     } catch (error) {
       console.log(error);
     }
-  };
+  }, [userId]);
+
+  useEffect(() => {
+    loadPosts();
+  }, [loadPosts]);
 
   return (
     <div className="user-posts">

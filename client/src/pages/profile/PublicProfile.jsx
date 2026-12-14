@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import profileService from "../../services/profileService";
@@ -18,7 +18,7 @@ const PublicProfile = () => {
 
   const [profile, setProfile] = useState(null);
 
-  const loadProfile = async () => {
+  const loadProfile = useCallback(async () => {
 
     try {
 
@@ -32,13 +32,13 @@ const PublicProfile = () => {
 
     }
 
-  };
+  }, [id]);
 
   useEffect(() => {
 
     loadProfile();
 
-  }, [id]);
+  }, [loadProfile]);
 
   if (!profile) {
     return <h2>Loading...</h2>;

@@ -7,6 +7,9 @@ const fs = require("fs");
 const http = require("http");
 const { Server } = require("socket.io");
 
+// Load configuration before importing modules that read environment variables.
+dotenv.config();
+
 // Routes
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
@@ -21,9 +24,6 @@ const errorHandler = require("./middleware/errorMiddleware");
 
 // Database
 const connectDB = require("./config/db");
-
-// Load environment variables
-dotenv.config();
 
 // ==============================
 // Ensure Upload Directories Exist
@@ -45,12 +45,6 @@ uploadDirectories.forEach((directory) => {
     console.log("📁 Created upload directory:", directory);
   }
 });
-
-// ==============================
-// Connect Database
-// ==============================
-
-connectDB();
 
 const app = express();
 
@@ -266,7 +260,9 @@ app.set("onlineUsers", onlineUsers);
 
 const PORT = process.env.PORT || 5000;
 
-server.listen(PORT, "0.0.0.0", () => {
-  console.log(`🚀 Server running on port ${PORT}`);
+connectDB().then(() => {
+  server.listen(PORT, "0.0.0.0", () => {
+    console.log(`🚀 Server running on port ${PORT}`);
+  });
 });
 
