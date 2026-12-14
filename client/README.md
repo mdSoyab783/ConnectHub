@@ -1,16 +1,15 @@
-# React + Vite
+# ConnectHub frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React/Vite application using [Feature-Sliced Design](ARCHITECTURE.md).
 
-Currently, two official plugins are available:
+```sh
+npm ci
+npm run dev
+npm run lint
+npm test
+npm run build
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+`npm run lint` checks FSD import boundaries and Oxlint rules. Tests render route components in Node; they do not replace visual/browser testing. `@/` resolves to `src/`.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+For the full local Docker stack, API configuration, feature behavior, OpenAI setup and manual deployment policy, see the [project README](../README.md) and [feature guide](../docs/sidebar-features.md).

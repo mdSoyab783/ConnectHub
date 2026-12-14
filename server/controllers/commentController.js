@@ -22,7 +22,7 @@ exports.addComment = async (req, res) => {
     // FIND POST
     // =====================================
 
-    const post = await Post.findById(postId);
+    const post = await Post.findOne({ _id: postId, $or: [{ visibility: { $ne: "private" } }, { user: req.user._id }] });
 
     if (!post) {
       return res.status(404).json({
@@ -139,6 +139,8 @@ exports.addComment = async (req, res) => {
 exports.getComments = async (req, res) => {
   try {
     const { postId } = req.params;
+    const visibility = req.user ? { $or: [{ visibility: { $ne: "private" } }, { user: req.user._id }] } : { visibility: { $ne: "private" } };
+    if (!await Post.exists({ _id: postId, ...visibility })) return res.status(404).json({ success: false, message: "Post not found" });
 
     const comments = await Comment.find({
       post: postId,

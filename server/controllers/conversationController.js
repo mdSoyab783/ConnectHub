@@ -1,4 +1,6 @@
 const Conversation = require("../models/Conversation");
+const User = require("../models/User");
+const mongoose = require("mongoose");
 
 // =====================================
 // Create or Get Conversation
@@ -7,7 +9,7 @@ exports.createConversation = async (req, res) => {
   try {
     const { receiverId } = req.body;
 
-    if (!receiverId) {
+    if (!mongoose.isObjectIdOrHexString(receiverId)) {
       return res.status(400).json({
         success: false,
         message: "Receiver ID is required",
@@ -21,6 +23,7 @@ exports.createConversation = async (req, res) => {
         message: "You cannot chat with yourself",
       });
     }
+    if (!await User.exists({ _id: receiverId })) return res.status(404).json({ success: false, message: "Recipient not found" });
 
     let conversation = await Conversation.findOne({
       participants: {

@@ -11,6 +11,7 @@ const {
 
 const {
   protect,
+  optionalProtect,
 } = require("../middleware/authMiddleware");
 
 // =========================================
@@ -30,6 +31,7 @@ router.post(
 
 router.get(
   "/:postId",
+  optionalProtect,
   getComments
 );
 

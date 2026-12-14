@@ -6,7 +6,7 @@ const errorHandler = (err, req, res, next) => {
     if (err.code === "LIMIT_FILE_SIZE") {
       return res.status(400).json({
         success: false,
-        message: "Image size cannot exceed 10 MB.",
+        message: req.originalUrl.startsWith("/api/reels") ? "Video size cannot exceed 25 MB." : "Image size cannot exceed 10 MB.",
       });
     }
 

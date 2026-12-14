@@ -3,7 +3,7 @@ const express = require("express");
 const router = express.Router();
 
 const upload = require("../middleware/uploadMiddleware");
-const { protect } = require("../middleware/authMiddleware");
+const { protect, optionalProtect } = require("../middleware/authMiddleware");
 
 const {
   createPost,
@@ -18,12 +18,12 @@ const {
 // =====================
 // Public Routes
 // =====================
-router.get("/", getAllPosts);
+router.get("/", optionalProtect, getAllPosts);
 
 // IMPORTANT: Put this BEFORE "/:id"
-router.get("/user/:userId", getPostsByUser);
+router.get("/user/:userId", optionalProtect, getPostsByUser);
 
-router.get("/:id", getPostById);
+router.get("/:id", optionalProtect, getPostById);
 
 // =====================
 // Protected Routes
